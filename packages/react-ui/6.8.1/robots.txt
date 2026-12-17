@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tech.skbkontur.ru/kontur-ui/packages/react-ui/6.8.1/sitemap.xml
