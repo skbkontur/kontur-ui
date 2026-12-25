@@ -3,48 +3,56 @@
   <head>
     <meta charset="utf-8" />
 
-    <title>@storybook/cli - Storybook</title>
+    <title>storybook - Storybook</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     
-    <link
-      rel="prefetch"
-      href="./sb-common-assets/nunito-sans-regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="prefetch"
-      href="./sb-common-assets/nunito-sans-bold.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="stylesheet" href="./sb-common-assets/fonts.css" />
+    <style>
+      @font-face {
+        font-family: 'Nunito Sans';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('./sb-common-assets/nunito-sans-regular.woff2') format('woff2');
+      }
+
+      @font-face {
+        font-family: 'Nunito Sans';
+        font-style: italic;
+        font-weight: 400;
+        font-display: swap;
+        src: url('./sb-common-assets/nunito-sans-italic.woff2') format('woff2');
+      }
+
+      @font-face {
+        font-family: 'Nunito Sans';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('./sb-common-assets/nunito-sans-bold.woff2') format('woff2');
+      }
+
+      @font-face {
+        font-family: 'Nunito Sans';
+        font-style: italic;
+        font-weight: 700;
+        font-display: swap;
+        src: url('./sb-common-assets/nunito-sans-bold-italic.woff2') format('woff2');
+      }
+    </style>
 
     <link href="./sb-manager/runtime.js" rel="modulepreload" />
 
     
-    <link href="./sb-addons/links-0/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/storybook-core-server-presets-0/common-manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/essentials-controls-1/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/docs-1/manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/essentials-actions-2/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/links-2/manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/essentials-backgrounds-3/manager-bundle.js" rel="modulepreload" />
-    
-    <link href="./sb-addons/essentials-viewport-4/manager-bundle.js" rel="modulepreload" />
-    
-    <link href="./sb-addons/essentials-toolbars-5/manager-bundle.js" rel="modulepreload" />
-    
-    <link href="./sb-addons/essentials-measure-6/manager-bundle.js" rel="modulepreload" />
-    
-    <link href="./sb-addons/essentials-outline-7/manager-bundle.js" rel="modulepreload" />
-    
-    <link href="./sb-addons/storybook-8/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/storybook-3/manager-bundle.js" rel="modulepreload" />
       
     <link
   href="https://s.kontur.ru/common-v2/fonts/labgrotesque/labgrotesque.css"
@@ -72,15 +80,16 @@
   }
 
   button.sidebar-item,
+  .sidebar-item > button[aria-expanded],
   .sidebar-item a {
     font-size: 15px !important;
     padding-top: 4px;
     padding-bottom: 4px;
   }
 
-  .sidebar-item[data-selected="true"],
-  .sidebar-item[data-selected="true"]:hover,
-  .sidebar-item[data-selected="true"]:focus {
+  #storybook-explorer-tree .sidebar-item[data-selected="true"],
+  #storybook-explorer-tree .sidebar-item[data-selected="true"]:hover,
+  #storybook-explorer-tree .sidebar-item[data-selected="true"]:focus {
     background: #1f87ef;
   }
 
@@ -105,7 +114,7 @@
     flex-wrap: wrap;
   }
 
-  #storybook-explorer-tree [aria-expanded] {
+  #storybook-explorer-tree > div[aria-expanded] {
     border: 0 !important;
 
     &:not([data-nodetype="group"]) {
@@ -129,7 +138,11 @@
     } */
 
     & + div [data-nodetype="document"]:only-child {
-      margin-top: -25px;
+      /* RefHead is 28px tall (16px line + 12px bottom padding);
+         its visible content is centered 8px from the top.
+         A 28px item centered on that line starts at -6px from RefHead top,
+         i.e. 34px above the following wrapper. */
+      margin-top: -34px;
       font-size: 0;
     }
 
@@ -154,7 +167,7 @@
 
     &:has(+ div [data-nodetype="document"]:only-child)
       [data-action="collapse-ref"]
-      span:first-child {
+      > :first-child {
       opacity: 0;
     }
 
@@ -169,7 +182,7 @@
       visibility: visible;
     }
 
-    &:has(+ div [data-nodetype="document"]:only-child) aside {
+    &:has(+ div [data-nodetype="document"]:only-child) > :last-child {
       pointer-events: all;
     }
 
@@ -287,12 +300,22 @@
       
         
           window['FEATURES'] = {
-  "warnOnLegacyHierarchySeparator": true,
-  "buildStoriesJson": false,
-  "storyStoreV7": true,
+  "actions": true,
   "argTypeTargetsV7": true,
+  "babelRemoveBugfixes": false,
+  "backgrounds": true,
+  "changeDetection": true,
+  "componentsManifest": false,
+  "controls": true,
+  "disallowImplicitActionsInRenderV8": true,
+  "highlight": true,
+  "interactions": true,
   "legacyDecoratorFileOrder": false,
-  "disallowImplicitActionsInRenderV8": false
+  "measure": true,
+  "outline": true,
+  "menuOnboardingChecklist": false,
+  "sidebarOnboardingChecklist": false,
+  "viewport": true
 };
         
       
@@ -493,7 +516,7 @@
       "4.0.0": "https://tech.skbkontur.ru/react-ui/4.0.0"
     },
     "id": "react-ui",
-    "type": "unknown"
+    "type": "server-checked"
   },
   "react-ui-validations": {
     "expanded": true,
@@ -922,7 +945,6 @@
         
           window['DOCS_OPTIONS'] = {
   "defaultName": "Docs",
-  "autodocs": "tag",
   "docsMode": true
 };
         
@@ -932,6 +954,28 @@
         
       
         
+          window['DOCGEN_STORY_PREPARED'] = false;
+        
+      
+        
+      
+        
+      
+        
+          window['TAGS_OPTIONS'] = {};
+        
+      
+        
+          window['STORYBOOK_BUILDER'] = "webpack5";
+        
+      
+        
+          window['STORYBOOK_FRAMEWORK'] = "react-webpack5";
+        
+      
+        
+          window['STORYBOOK_RENDERER'] = "react";
+        
       
         
       
@@ -939,29 +983,19 @@
     
 
     <script type="module">
+      import './sb-manager/globals-runtime.js';
+
+      
+        import './sb-addons/storybook-core-server-presets-0/common-manager-bundle.js';
+      
+        import './sb-addons/docs-1/manager-bundle.js';
+      
+        import './sb-addons/links-2/manager-bundle.js';
+      
+        import './sb-addons/storybook-3/manager-bundle.js';
+      
+
       import './sb-manager/runtime.js';
-
-      
-      import './sb-addons/links-0/manager-bundle.js';
-      
-      import './sb-addons/essentials-controls-1/manager-bundle.js';
-      
-      import './sb-addons/essentials-actions-2/manager-bundle.js';
-      
-      import './sb-addons/essentials-backgrounds-3/manager-bundle.js';
-      
-      import './sb-addons/essentials-viewport-4/manager-bundle.js';
-      
-      import './sb-addons/essentials-toolbars-5/manager-bundle.js';
-      
-      import './sb-addons/essentials-measure-6/manager-bundle.js';
-      
-      import './sb-addons/essentials-outline-7/manager-bundle.js';
-      
-      import './sb-addons/storybook-8/manager-bundle.js';
-      
     </script>
-
-    <link href="./sb-preview/runtime.js" rel="prefetch" as="script" />
   </body>
 </html>
