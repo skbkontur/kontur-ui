@@ -1,0 +1,118 @@
+# Feature flags
+
+Фича-флаги позволяют заранее применять будущие **breaking changes** (ломающие изменения) до выхода очередного мажорного релиза библиотеки.
+
+При выходе очередной мажорной версии, например, `5.x.x` → `6.x.x`, будет применено новое поведение, а сами фича-флаги будут удалены.
+
+## Подключение фича-флагов
+
+Чтобы применить доработку/исправление нужно указать фича-флаги в `<ReactUIFeatureFlagsContext.Provider>`
+
+```jsx static
+import { ReactUIFeatureFlagsContext } from '@skbkontur/react-ui';
+
+function ExampleComponent() {
+  return (
+    <ReactUIFeatureFlagsContext.Provider
+      value={{
+        selectAutoScrollToSelectedItem: true,
+        enableDropdownsA11y: true,
+      }}
+    >
+      {/* Внутри будут работать все фича-флаги с true */}
+    </ReactUIFeatureFlagsContext.Provider>
+  );
+}
+```
+
+Механизм работы: новая функциональность применяется или не применяется в зависимости от того, был ли передан со значением true соответствующий флаг или нет.
+
+Флаги задаются с помощью `ReactUIFeatureFlagsContext.Provider`.
+
+```jsx static
+import { ReactUIFeatureFlagsContext } from '@skbkontur/react-ui';
+
+<ReactUIFeatureFlagsContext.Provider value={{ selectAutoScrollToSelectedItem: true }}>
+  {/* ... */}
+</ReactUIFeatureFlagsContext.Provider>;
+```
+
+## Список фича-флагов
+
+### selectAutoScrollToSelectedItem
+
+Флаг включает автоскролл к выбранному значению при открытии меню.
+
+### textareaAutoresizePlaceholder
+
+Флаг включает учёт `placeholder` при автоматическом ресайзе `Textarea` (`autoResize`). Без флага высота рассчитывается только по значению поля, из-за чего длинный плейсхолдер обрезается.
+
+### maskedInputUseLegacyBehavior
+
+По умолчанию `MaskedInput` и `ComboBox` с маской используют исправленную реализацию MaskedInputV2. Флаг включает legacy-поведение прежней реализации.
+
+### resizeDetectorUseIframe
+
+По умолчанию `false`: `ResizeDetector` отслеживает размеры через `ResizeObserver`, в том числе для пересчёта позиции `Popup`-компонентов при изменении размера контента.
+
+При значении `true` используется прежняя реализация с iframe. Если браузер не поддерживает `ResizeObserver`, iframe используется независимо от значения флага.
+
+`Modal`, `ModalBody`, `Textarea` и `Tab` явно используют iframe через `useResizeObserver={false}` независимо от глобального флага, сохраняя прежнюю DOM-структуру и стили.
+
+```jsx static
+<ReactUIFeatureFlagsContext.Provider value={{ resizeDetectorUseIframe: true }}>
+  {/* Использовать iframe вместо ResizeObserver */}
+</ReactUIFeatureFlagsContext.Provider>
+```
+
+### enableDropdownsA11y
+
+Флаг включает a11y-поведение для выпадающих списков и popup-компонентов: роли, aria-атрибуты, клавиатуру и управление фокусом. По умолчанию выключен.
+
+**Компонент → роль → паттерн:**
+
+| Компонент                                             | Роль / режим                     | Паттерн                                      |
+| ----------------------------------------------------- | -------------------------------- | -------------------------------------------- |
+| MenuItem                                              | `role="option"`                  | Combobox Select-only / Editable — Options    |
+| MenuItem                                              | `role="menuitem"`                | Menu Button Pattern — Menu Items             |
+| Menu                                                  | `role="listbox"`                 | Combobox Select-only / Editable — Popup list |
+| Menu                                                  | `role="menu"`                    | Menu Button Pattern — Menu                   |
+| Select                                                | `role="combobox"` (по умолчанию) | Combobox Select-only — Trigger + List        |
+| Select                                                | `role="button"` (из Dropdown)    | Menu Button Pattern — Trigger                |
+| Dropdown, PopupMenu, Kebab, DropdownMenu, TooltipMenu | кнопка-триггер                   | Menu Button Pattern — Trigger                |
+| Autocomplete, ComboBox                                | `role="combobox"`                | Combobox Editable — Trigger                  |
+| TokenInput (`WithReference`, `Combined`)              | `role="combobox"`                | Combobox Editable — multi-select             |
+| TokenInput (`WithoutReference`)                       | нативная роль `textbox`          | Textbox                                      |
+| Tooltip                                               | `role="tooltip"` (по умолчанию)  | Tooltip Pattern                              |
+| Tooltip                                               | `role="dialog"`                  | Dialog Pattern                               |
+| Hint                                                  | `role="tooltip"`                 | Tooltip Pattern                              |
+| MobilePopup                                           | `role="dialog"`                  | Dialog Pattern                               |
+
+Полные требования по компонентам — в [комментарии к эпику IF-2805](https://yt.skbkontur.ru/issue/IF-2805/Mini-stazhirovka-Maksima-Tretyakova-po-dostupnosti#focus=Comments-50-6742580.0-0). Флаг включает только пункты, отмеченные `[x]`.
+
+В таблице — компоненты, у которых требования закрыты. DatePicker и DateRangePicker в полном объёме не входят: у них реализован только `aria-haspopup` (IF-1195).
+
+### tabsFocusOnlyActiveTab
+
+Флаг включает поведение: в Tab-порядке остаётся только активная вкладка. Tab с неё уходит в контент или следующий контрол, а не на соседнюю вкладку.
+
+- Пока активной вкладки нет (`value=""`), все вкладки остаются в Tab-порядке.
+- После выбора вкладки (когда `value` обновился) в Tab-порядке остаётся только она.
+- Enter и Space активируют вкладку, которая не активируется нативно (например, `component="div"`).
+
+### modalAndSidePageReturnFocusOnClose
+
+Флаг включает возврат фокуса на элемент, который открыл `Modal` или `SidePage`, при их закрытии.
+
+- **Modal** — фокус возвращается при активном FocusLock.
+- **SidePage** — только при `blockBackground={true}` и активном FocusLock: без блокировки фона FocusLock отключён.
+
+## Объект со всеми флагами
+
+Для получения объекта со списком всех фича-флагов необходимо применить вспомогательные функции к объектам заданных флагов
+
+```typescript static
+import { getFullReactUIFlagsContext } from '@skbkontur/react-ui';
+
+getFullReactUIFlagsContext(useContext(ReactUIFeatureFlagsContext));
+```
